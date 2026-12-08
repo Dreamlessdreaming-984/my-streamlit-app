@@ -61,8 +61,8 @@ def get_client():
     return genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
 
 def gemini(file, num_words):
-    prompt = f"สรุป {file} นี้ด้วยภาษาเดียวกับที่ส่งมา ทั้งหมด {num_words} คำ และส่งกลับมาด้วย"
-    response = get_client().models.generate_content(model = "gemini-3.5-flash-lite",contents = prompt, config=types.GenerateContentConfig(system_instruction="ตอบแค่สรุปเท่านั้น ไม่ต้องแสดงความคิดเห็นตัวเองออกมา"))
+    prompt = f"สรุป {file} นี้ด้วยภาษาเดียวกับที่ส่งมา ทั้งหมด {num_words} คำ และส่งกลับมาด้วย ตอบแค่สรุปเท่านั้น ไม่ต้องแสดงความคิดเห็นตัวเองออกมา"
+    response = get_client().models.generate_content(model = "gemini-3.5-flash-lite",contents = prompt)
     return response.text
 
 def read_pdf(file):
