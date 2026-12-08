@@ -1,11 +1,12 @@
 import pandas as pd
+import time
 import nltk
 from pythainlp.tokenize import word_tokenize
 import streamlit as st
 import re
 from typing import Counter
 from google import genai
-from google.genai import types
+from google.genai import errors
 import PyPDF2
 
 
@@ -52,17 +53,29 @@ def bigram(tokens,  find_word):
     for i in range(len(tokens) - n):
         if lowered[i:i + n] == key:
             nxt = tokens[i + n]
-            # skip punctuation-only tokens, keep Thai/English/number tokens
             if re.search(r"[ก-์๐-๙A-Za-z0-9]", nxt):
                 counts[f"{' '.join(tokens[i:i + n])} {nxt}"] += 1
     return dict(counts.most_common())
-@st.cache_resource                      # one client for the whole app
+@st.cache_resource                     
 def get_client():
     return genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
 
-def gemini(file, num_words):
+def gemini(file, num_words, retries=3):
     prompt = f"สรุป {file} นี้ด้วยภาษาเดียวกับที่ส่งมา ทั้งหมด {num_words} คำ และส่งกลับมาด้วย ตอบแค่สรุปเท่านั้น ไม่ต้องแสดงความคิดเห็นตัวเองออกมา"
     response = get_client().models.generate_content(model = "gemini-3.5-flash-lite",contents = prompt)
+    for attempt in range(retries):
+        try:
+            response = get_client().models.generate_content(
+                model="gemini-3.5-flash-lite",
+                contents=prompt,
+            )
+            return response.text
+        except errors.ServerError as e:
+            if attempt < retries - 1:
+                time.sleep(2 ** attempt)
+            else:
+                st.error(f"เซิร์ฟเวอร์ Gemini มีปัญหา ({e.code}) กรุณาลองใหม่ภายหลัง")
+                st.stop()
     return response.text
 
 def read_pdf(file):
