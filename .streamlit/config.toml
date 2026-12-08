@@ -1,0 +1,9 @@
+[server]
+enableStaticServing = true
+
+[theme]
+base = "light"
+font = "Sarabun:https://fonts.googleapis.com/css2?family=Sarabun&display=swap"
+primaryColor = "#A0361B"
+backgroundColor = "#F5F0E1"
+textColor = "#4B2E1E"
